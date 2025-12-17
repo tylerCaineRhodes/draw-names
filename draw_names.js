@@ -1,6 +1,8 @@
 class NameDrawer {
   #results;
   #args;
+  #notPermitted;
+  #defaultList;
 
   static DEFAULTLIST = [
     'Dan',
@@ -10,6 +12,9 @@ class NameDrawer {
     'Jeff',
     'Richard',
     'Susan',
+    'Lucia',
+    'Isaac',
+    'Yuhang'
   ].map((str) => str.toLowerCase());
 
   static NOT_PERMITTED = {
@@ -18,10 +23,14 @@ class NameDrawer {
     susan: ['isaac', 'lucia'],
     richard: ['jeff'],
     jeff: ['richard'],
+    // yuhang: ['tyler'],
+    // tyler: ['yuhang'],
   };
 
-  constructor(args) {
+  constructor(args, defaultList = NameDrawer.DEFAULTLIST, notPermitted = NameDrawer.NOT_PERMITTED) {
     this.#results = {};
+    this.#defaultList = defaultList;
+    this.#notPermitted = notPermitted;
 
     if (args) {
       this.#args = args;
@@ -29,7 +38,7 @@ class NameDrawer {
       this.#args =
         process.argv.slice(2).length > 0
           ? process.argv.slice(2).map((str) => str.toLowerCase())
-          : NameDrawer.DEFAULTLIST;
+          : this.#defaultList;
     }
   }
 
@@ -43,7 +52,7 @@ class NameDrawer {
 
     for (let i = 0; i < length; i++) {
       this.#results[shuffledList[i]] = shuffledList[(i + 1) % length];
-      const forbiddenSelections = NameDrawer.NOT_PERMITTED[shuffledList[i]];
+      const forbiddenSelections = this.#notPermitted[shuffledList[i]];
       if (forbiddenSelections?.includes(this.#results[shuffledList[i]])) {
         console.log(
           `${shuffledList[i]} cannot draw ${forbiddenSelections.join(
@@ -75,5 +84,6 @@ class NameDrawer {
     return array;
   }
 }
+
 const newNameDrawer = new NameDrawer();
 newNameDrawer.assignNames()?.toString();
