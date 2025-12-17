@@ -47,22 +47,31 @@ class NameDrawer {
       return console.log('Please provide at least 2 names');
     }
 
-    const shuffledList = this.#shuffle(this.#args);
-    const { length } = shuffledList;
+    const maxAttempts = 1000;
+    let attempts = 0;
+    while (++attempts < maxAttempts) {
+      this.#results = {};
 
-    for (let i = 0; i < length; i++) {
-      this.#results[shuffledList[i]] = shuffledList[(i + 1) % length];
-      const forbiddenSelections = this.#notPermitted[shuffledList[i]];
-      if (forbiddenSelections?.includes(this.#results[shuffledList[i]])) {
-        console.log(
-          `${shuffledList[i]} cannot draw ${forbiddenSelections.join(
-            ', '
-          )}. Re-assigning...`.toUpperCase()
-        );
-        this.#results = {};
-        return this.assignNames();
+      const shuffledList = this.#shuffle([...this.#args]);
+      const { length } = shuffledList;
+      let valid = true;
+
+      for (let i = 0; i < length; i++) {
+        this.#results[shuffledList[i]] = shuffledList[(i + 1) % length];
+        const forbiddenSelections = this.#notPermitted[shuffledList[i]];
+        if (forbiddenSelections?.includes(this.#results[shuffledList[i]])) {
+          valid = false;
+          break;
+        }
+      }
+
+      if (valid) {
+        return this;
       }
     }
+
+    console.log('Could not find valid assignment after', maxAttempts, 'attempts');
+    console.log('Consider relaxing constraints or adding more participants');
     return this;
   }
 
