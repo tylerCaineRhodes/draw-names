@@ -1,0 +1,14 @@
+{
+  "name": "draw_names",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "draw": "node bin/send_draw.js",
+    "draw:dry-run": "node bin/send_draw.js --dry-run",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.1"
+  }
+}
